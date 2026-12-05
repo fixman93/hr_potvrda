@@ -1,0 +1,159 @@
+.subnav-menu {
+  position: fixed;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  z-index: 40;
+}
+
+.subnav-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.subnav-item {
+  width: 380px;
+  height: 57px;
+  overflow: hidden;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+@media (min-width: 1145px) {
+  .subnav-item {
+    padding: 5px 10px 5px 5px;
+    background: #f1f1f1;
+    margin: 5px 0;
+    text-align: left;
+    /* Collapsed by default: shifted right so only the icon peeks out at
+       the viewport edge. Fixed width/height so hovering never reflows
+       sibling items (that reflow was causing a hover flicker loop when
+       moving the mouse between adjacent tiles). */
+    transform: translateX(calc(100% - 80px));
+    transition: transform 0.25s ease-out;
+  }
+
+  .subnav-item:hover,
+  .subnav-item:focus-within {
+    transform: translateX(0);
+  }
+}
+
+.subnav-item a {
+  text-decoration: none;
+}
+
+@media (min-width: 1145px) {
+  .subnav-content .subnav-item a {
+    justify-content: flex-start;
+    border-bottom: none;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+  }
+}
+
+.subnav-menu .subnav-item a img {
+  image-rendering: -webkit-optimize-contrast;
+  vertical-align: middle;
+  border-style: none;
+  text-align: center;
+  max-height: 100%;
+  max-width: 100%;
+  width: 70px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1145px) {
+  .subnav-menu .subnav-item a img {
+    margin-right: 10px;
+  }
+}
+
+.subnav-content .subnav-item span {
+  color: initial;
+  font-size: 11px;
+  font-weight: normal;
+  display: block;
+}
+
+@media (min-width: 1145px) {
+  .subnav-content .subnav-item span {
+    color: initial;
+    font-size: 14px;
+    font-weight: normal;
+  }
+}
+
+@media (max-width: 1144px) {
+  .subnav-menu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    right: auto;
+    left: 0;
+    width: 100%;
+    transform: none;
+  }
+
+  .subnav-content {
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    background: #eceeef;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .subnav-item {
+    width: auto;
+    height: auto;
+    flex: 1 1 0;
+    overflow: visible;
+    text-align: center;
+  }
+
+  .subnav-item a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    height: 100%;
+    padding: 14px 6px;
+    text-align: center;
+  }
+
+  .subnav-menu .subnav-item a img {
+    width: 48px;
+    margin-right: 0;
+  }
+
+  .subnav-content .subnav-item span {
+    display: none;
+  }
+
+  /* The bar is fixed to the bottom of the viewport, so reserve matching
+     space at the end of the page or the last bit of footer content would
+     stay permanently hidden behind it. */
+  body {
+    padding-bottom: 90px;
+  }
+}
+
+@media print {
+  .subnav-menu {
+    display: none !important;
+  }
+
+  /* The max-width:1144px mobile rules above can match simultaneously with
+     print (whenever the print viewport is narrow), leaving their 90px
+     body padding — meant to clear the fixed bottom bar on screen — in the
+     exported PDF, where it has no bar to clear and instead tips the last
+     page's content into a trailing blank page. */
+  body {
+    padding-bottom: 0 !important;
+  }
+}

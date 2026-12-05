@@ -1,0 +1,131 @@
+.new-cert-form {
+  max-width: 900px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.form-fieldset {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px 20px;
+  margin: 0 0 20px;
+}
+
+.form-fieldset legend {
+  padding: 0 8px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.fieldset-subheading {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.form-fieldset textarea {
+  font: inherit;
+  width: 100%;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text-h);
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.checkbox-row label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 32px;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cert-sheet-wrap {
+  margin-top: 40px;
+  max-width: 900px;
+}
+
+.copy-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.copy-btn,
+.print-btn {
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.copy-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+}
+
+.copy-btn:hover {
+  background: var(--code-bg);
+}
+
+.print-btn {
+  border: none;
+  background: #c8102e;
+  color: #fff;
+}
+
+.print-btn:hover {
+  opacity: 0.9;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .breadcrumb-bar,
+  .new-cert-form,
+  .new-cert-page > .page-title,
+  .new-cert-page > p,
+  .no-print {
+    display: none !important;
+  }
+
+  .new-cert-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .cert-sheet-wrap {
+    margin-top: 0;
+    max-width: none;
+  }
+}

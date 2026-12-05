@@ -1,0 +1,44 @@
+.chat-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.chat-widget img {
+  display: block;
+  height: 56px;
+  width: auto;
+}
+
+@media (max-width: 1144px) {
+  /* The bottom icon bar (FloatingSidebar) takes over this width, so the
+     chat button shrinks to an icon-only square and sits just above it
+     instead of overlapping it. */
+  .chat-widget {
+    right: 16px;
+    bottom: 74px;
+    width: 56px;
+    height: 52px;
+    overflow: hidden;
+    /* border: 1.5px solid #0f6b5c; */
+    background: #fff;
+  }
+
+  .chat-widget img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+  }
+}
+
+@media print {
+  .chat-widget {
+    display: none !important;
+  }
+}
