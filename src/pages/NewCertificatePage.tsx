@@ -11,6 +11,7 @@ import {
   saveDocument,
 } from "../lib/documentStore";
 import CertificateDocument from "../components/CertificateDocument";
+import "../App.css";
 import "./NewCertificatePage.css";
 
 type FieldEvent = ChangeEvent<

@@ -83,6 +83,7 @@
   gap: 11px;
   font-size: 9.5px;
   line-height: 1.1;
+  text-align: left;
 }
 
 /* Defensive reset: the app's global `.content-container p` rule (font-size:
