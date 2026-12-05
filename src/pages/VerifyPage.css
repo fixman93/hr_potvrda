@@ -1,0 +1,535 @@
+/* ============================================================
+   HZMO – Provjera vjerodostojnosti dokumenta
+   Full-bleed layout: breaks out of the 1320px #root container.
+   ============================================================ */
+
+.hzmo {
+  /* Break out of the centered 1320px #root to span the full viewport. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  text-align: left;
+  color: #26303f;
+  background: #ffffff;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  letter-spacing: 0;
+}
+
+/* ---------- e-Građani top bar ---------- */
+.hzmo-topbar {
+    background: #d62631;
+    color: #fff;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 19px 30px 17px;
+}
+
+.hzmo-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hzmo-brand-logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.hzmo-brand-text {
+  line-height: 1.05;
+}
+.hzmo-brand-text strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.hzmo-brand-text span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.95;
+}
+
+.hzmo-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0px 0;
+  box-sizing: border-box;
+}
+
+.hzmo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 100%;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .25);
+    color: #fff;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    line-height: 1.05;
+    text-decoration: none;
+    cursor: pointer;
+}
+.hzmo-pill span {
+  text-align: left;
+  max-width: 92px;
+}
+.hzmo-pill--prijava {
+  background: rgba(255, 255, 255, 0.16);
+}
+.hzmo-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 100%;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  cursor: pointer;
+}
+.hzmo-iconbtn .glyph {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Body: sidebar + main ---------- */
+.hzmo-body {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  background: #f4f5f6;
+}
+
+.hzmo-body-inner {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1200px;
+}
+
+/* Mobilni gumbi – skriveni na desktopu */
+.hzmo-topbar-burger,
+.hzmo-main-menu {
+  display: none;
+}
+
+/* ---------- Sidebar ---------- */
+.hzmo-sidebar {
+  width: 300px;
+  flex: none;
+  background: #15264c;
+  color: #fff;
+  padding-bottom: 60px;
+}
+
+.hzmo-sidebar-logo {
+  padding: 30px 30px 34px;
+}
+.hzmo-sidebar-logo .hz-wordmark {
+  font-size: 40px;
+}
+
+.hzmo-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.hzmo-nav-item {
+  display: block;
+  padding: 18px 30px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hzmo-nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.hzmo-nav-item.is-active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hzmo-nav-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  background: #15264c;
+}
+.hzmo-nav-section svg {
+  flex: none;
+  opacity: 0.9;
+}
+
+.hzmo-sublist {
+  background: #283e6b !important;
+  padding: 6px 0 10px;
+}
+.hzmo-sublink {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 30px 12px 34px;
+  color: #e7e9ef;
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 400;
+}
+.hzmo-sublink:hover {
+  color: #fff;
+}
+.hzmo-sublink .marker {
+  width: 11px;
+  height: 11px;
+  margin-top: 3px;
+  flex: none;
+  border: 1.5px solid #8b93ab;
+  border-radius: 2px;
+}
+
+/* ---------- Main content ---------- */
+.hzmo-main {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(26, 27, 28, 0.12);
+  padding: 36px 48px 80px;
+  box-sizing: border-box;
+}
+
+.hzmo-title {
+  text-align: center;
+  color: #1e2b4e;
+  font-family: var(--heading);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  margin: 18px 0 26px;
+}
+.hzmo-divider {
+  border: none;
+  border-top: 1px solid #e3e5e9;
+  margin: 0 0 42px;
+}
+
+/* ---------- Card ---------- */
+.hzmo-card {
+  max-width: 920px;
+  margin: 0 auto;
+  border: 2px solid #1e2b4e;
+  border-radius: 18px;
+  padding: 44px 64px 52px;
+  box-sizing: border-box;
+  box-shadow: 0 18px 40px -24px rgba(30, 43, 78, 0.45);
+}
+
+.hzmo-card-logo {
+  text-align: center;
+  margin-bottom: 30px;
+}
+.hzmo-card-logo .hz-wordmark {
+  font-size: 58px;
+  color: #1e2b4e;
+}
+.hzmo-card-logo .hz-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #1e2b4e;
+}
+
+.hzmo-card-intro {
+  text-align: center;
+  font-size: 17px;
+  color: #26303f;
+  margin: 0 0 30px;
+  line-height: 1.5;
+}
+
+.hzmo-field {
+  margin-bottom: 22px;
+}
+.hzmo-field label {
+  display: block;
+  font-size: 16px;
+  color: #26303f;
+  margin-bottom: 9px;
+}
+.hzmo-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d7dae0;
+  border-radius: 9px;
+  padding: 15px 18px;
+  font-size: 17px;
+  color: #26303f;
+  background: #fff;
+  outline: none;
+}
+.hzmo-input:focus {
+  border-color: #1e2b4e;
+  box-shadow: 0 0 0 3px rgba(30, 43, 78, 0.12);
+}
+
+/* ---------- Captcha ---------- */
+.hzmo-captcha {
+  margin-top: 6px;
+}
+.hzmo-captcha-img {
+  display: block;
+  width: 240px;
+  height: 92px;
+  margin: 10px auto 0;
+  border-radius: 2px;
+}
+.hzmo-captcha-refresh {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+}
+.hzmo-captcha-refresh button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  color: #26303f;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.hzmo-captcha-refresh button:hover {
+  background: #eef0f3;
+}
+.hzmo-captcha-input {
+  width: 180px;
+  box-sizing: border-box;
+  border: 1px solid #b9bdc6;
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-size: 16px;
+  color: #26303f;
+  outline: none;
+}
+.hzmo-captcha-input:focus {
+  border-color: #1e2b4e;
+}
+
+.hzmo-field-error {
+  color: #d62631;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* ---------- Submit ---------- */
+.hzmo-submit {
+  display: block;
+  width: 420px;
+  max-width: 100%;
+  margin: 34px auto 0;
+  background: #1e2b4e;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 16px 24px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hzmo-submit:hover {
+  background: #263669;
+}
+
+/* ---------- Modal ---------- */
+.hzmo-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(38, 48, 63, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px 24px;
+  z-index: 1000;
+}
+.hzmo-modal {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 600px;
+  padding: 30px 34px 26px;
+  box-sizing: border-box;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.45);
+}
+.hzmo-modal-title {
+  margin: 0 0 22px;
+  font-family: var(--heading);
+  font-size: 30px;
+  font-weight: 400;
+  color: #1a1d24;
+  letter-spacing: -0.3px;
+}
+.hzmo-modal-text {
+  margin: 0;
+  font-size: 19px;
+  color: #26303f;
+}
+.hzmo-modal-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 18px;
+  color: #1d5fd0;
+  text-decoration: underline;
+}
+.hzmo-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 40px;
+}
+.hzmo-modal-close {
+  background: #1e2b4e;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 28px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hzmo-modal-close:hover {
+  background: #263669;
+}
+
+/* ---------- Wordmark ---------- */
+.hz-wordmark {
+  font-family: var(--heading);
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  display: inline-block;
+}
+.hz-wordmark .hz-dot {
+  color: #2ca6df;
+}
+
+/* ---------- Responsive / mobilna verzija ---------- */
+@media (max-width: 992px) {
+  /* Topbar: samo brand + hamburger */
+  .hzmo-topbar {
+    height: 86px;
+    padding: 0 20px;
+  }
+  .hzmo-topbar-actions {
+    display: none;
+  }
+  .hzmo-topbar-burger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    cursor: pointer;
+  }
+  .hzmo-brand-text strong {
+    font-size: 26px;
+  }
+  .hzmo-brand-text span {
+    font-size: 15px;
+  }
+
+  /* Sidebar sakriven */
+  .hzmo-sidebar {
+    display: none;
+  }
+
+  /* Sadržaj preko cijele širine, bez sjene i kapiranja */
+  .hzmo-body {
+    background: #ffffff;
+  }
+  .hzmo-main {
+    max-width: 100%;
+    box-shadow: none;
+    padding: 20px 20px 70px;
+  }
+
+  /* Okrugli navy gumb izbornika iznad naslova */
+  .hzmo-main-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #15264c;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    margin: 6px 0 16px;
+  }
+
+  .hzmo-title {
+    text-align: left;
+    font-size: 34px;
+    margin: 0 0 20px;
+  }
+  .hzmo-divider {
+    margin-bottom: 34px;
+  }
+
+  .hzmo-card {
+    padding: 36px 26px 40px;
+  }
+  .hzmo-card-logo .hz-wordmark {
+    font-size: 72px;
+  }
+  .hzmo-submit {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .hzmo-brand-text strong {
+    font-size: 22px;
+  }
+  .hzmo-title {
+    font-size: 28px;
+  }
+  .hzmo-card {
+    padding: 28px 16px 32px;
+  }
+  .hzmo-card-logo .hz-wordmark {
+    font-size: 56px;
+  }
+}

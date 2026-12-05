@@ -7,8 +7,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<VerifyPage />} />
         <Route element={<Layout />}>
-          <Route path="/" element={<VerifyPage />} />
           <Route path="/nova-potvrda" element={<NewCertificatePage />} />
         </Route>
       </Routes>
