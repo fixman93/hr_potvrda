@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import headerImg from "../assets/header_new.png";
-import stampImg from "../assets/zzzs-stamp.png";
+import a1Header from "../assets/a1_header.png";
 import {
   STATUS_OPTIONS,
   formatDate,
@@ -9,13 +8,6 @@ import {
 } from "../data/certificateFields";
 import "./CertificateDocument.css";
 
-// Centralised per-section colour themes. A Frame picks one by name; every
-// colour a themed section needs (outer frame/heading, field-label
-// background, row separators) comes from here rather than being hardcoded
-// against the section number, so a future section can reuse any theme — or
-// opt out entirely with "none" — without touching CSS. Checkboxes are
-// deliberately not themed: every checkbox renders as a plain old-Windows
-// style square regardless of section colour.
 type SectionTheme = "blue" | "green" | "none";
 
 const SECTION_THEME_VARS: Record<SectionTheme, CSSProperties> = {
@@ -36,38 +28,42 @@ const SECTION_THEME_VARS: Record<SectionTheme, CSSProperties> = {
   } as CSSProperties,
 };
 
-function CertHeader({ nbr }: { nbr: string }) {
+function CertHeader() {
   return (
-    <div className="cert-header">
-      <img src={headerImg} alt="" className="cert-header-img" />
-      <span className="cert-header-nbr">{nbr}</span>
+    <div className="cert-head">
+      <img src={a1Header} alt="" className="cert-head-img" />
     </div>
   );
 }
 
 function CertFooter({
+  docId,
   page,
   showCopyright,
 }: {
-  page: string;
+  docId: string;
+  page?: string;
   showCopyright?: boolean;
 }) {
   return (
     <div className="cert-footer">
+      <span className="cert-footer-id">ID: {docId || " "}</span>
       {showCopyright && (
-        <span className="cert-footer-copyright">©Evropska komisija</span>
+        <span className="cert-footer-copyright">© European Commission</span>
       )}
-      <span className="cert-footer-pagenum">
-        <svg
-          className="cert-footer-pagenum-bg"
-          viewBox="0 0 100 26"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polygon points="14,0 100,0 100,26 0,26" fill="#dbe9c2" />
-        </svg>
-        {page}
-      </span>
+      {page && (
+        <span className="cert-footer-pagenum">
+          <svg
+            className="cert-footer-pagenum-bg"
+            viewBox="0 0 100 26"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <polygon points="14,0 100,0 100,26 0,26" fill="#dbe9c2" />
+          </svg>
+          {page}
+        </span>
+      )}
     </div>
   );
 }
@@ -169,7 +165,7 @@ function Check({
 }
 
 const SECTION5_TITLE =
-  "5. PODATKI O DELODAJALCU/SAMOZAPOSLITVI, KO SE OPRAVLJA DEJAVNOST";
+  "5. PODACI O POSLODAVCU/SAMOSTALNOJ DJELATNOSTI U DRUGIM DRŽAVAMA";
 
 function CertificateDocument({
   data,
@@ -178,114 +174,111 @@ function CertificateDocument({
   data: FullCertificateData;
   qrValue: string;
 }) {
-  const fullName = `${data.firstName} ${data.lastName}`.trim();
-
   return (
     <div className="cert-document">
-      {/* Page 1 */}
+      {/* Stranica 1 */}
       <section className="cert-page">
-        <CertHeader nbr={data.nbr} />
+        <CertHeader />
 
         <div className="cert-info-box">
-          <div className="cert-info-tab">INFORMACIJE ZA IMETNIKA</div>
+          <div className="cert-info-tab">INFORMACIJE IMATELJU</div>
           <p>
-            To potrdilo zadeva predpise o socialni varnosti, ki se uporabljajo
-            za vas, in potrjuje, da niste dolžni plačati prispevkov v drugi
-            državi članici.
+            Ova potvrda odnosi se na zakonodavstvo o socijalnoj sigurnosti koje
+            se na Vas primjenjuje i potvrđuje da nemate obvezu plaćanja doprinosa
+            u drugoj državi.
           </p>
           <p>
-            Preden zapustite državo, kjer ste zavarovani, in odidete na delo v
-            drugo državo, si priskrbite dokumente, s katerimi boste v državi,
-            kjer delate, lahko uveljavljali pravico do potrebnih storitev (npr.
-            medicinska oskrba, bolnišnično zdravljenje itn.).
+            Prije nego što napustite državu u kojoj ste osigurani da biste otišli
+            raditi u drugu državu, provjerite imate li dokumente na temelju kojih
+            u državi u kojoj radite možete ostvariti pravo na potrebna davanja u
+            naravi (primjerice medicinsku njegu, liječenje u bolnici i ostalo):
           </p>
           <ul>
             <li>
-              Če v državi, kjer delate, začasno bivate, zaprosite pri svojem
-              nosilcu zdravstvenega zavarovanja za evropsko kartico
-              zdravstvenega zavarovanja. To kartico morate pokazati izvajalcu
-              zdravstvenih storitev, kadar potrebujete zdravstvene storitve v
-              času bivanja.
+              ako privremeno boravite u državi u kojoj radite, zatražite od Vašeg
+              nositelja zdravstvenog osiguranja Europsku zdravstvenu iskaznicu
+              (EHIC). Ovu iskaznicu morate predočiti pružatelju zdravstvene
+              usluge, ako Vam tijekom Vašeg boravka zatrebaju zdravstvene usluge.
             </li>
             <li>
-              Če se boste preselili v državo, kjer delate, zaprosite pri svojem
-              nosilcu zdravstvenega zavarovanja za obrazec S1 in ga čim prej
-              predložite pristojnemu nosilcu zdravstvenega zavarovanja v kraju,
-              kjer boste delali (**).
+              ako se namjeravate preseliti u državu u kojoj radite, zatražite od
+              Vašeg nositelja zdravstvenog osiguranja potvrdu S1 i što je moguće
+              prije dostavite je nadležnom nositelju zdravstvenog osiguranja u
+              mjestu u kojem ćete raditi (**).
             </li>
           </ul>
           <p>
-            Nosilec zavarovanja v državi začasnega prebivališča bo prav tako
-            začasno zagotovil posebne storitve v primeru nesreče pri delu ali
-            poklicne bolezni.
+            Nadležni nositelj osiguranja u državi u kojoj boravite privremeno će
+            Vam pružiti i posebna davanja u slučaju ozljede na radu ili
+            profesionalne bolesti.
           </p>
         </div>
 
-        <Frame title="1. OSEBNI PODATKI IMETNIKA" theme="blue">
+        <Frame title="1. OSOBNI PODACI O IMATELJU" theme="blue">
           <div className="cert-grid">
             <Field
               num="1.1"
-              label="Osebna identifikacijska številka"
+              label="Osobni identifikacijski broj"
               value={data.pin}
             />
             <div className="cert-field cert-gender-field">
-              <Check checked={data.gender === "F"} label="Ženska" />
-              <Check checked={data.gender === "M"} label="Moški" />
+              <Check checked={data.gender === "F"} label="Žensko" />
+              <Check checked={data.gender === "M"} label="Muško" />
             </div>
-            <Field num="1.2" label="Priimek" value={data.lastName} wide />
+            <Field num="1.2" label="Prezime" value={data.lastName} wide />
             <Field num="1.3" label="Ime" value={data.firstName} wide />
             <Field
               num="1.4"
-              label="Priimek ob rojstvu (***)"
+              label="Prezime kod rođenja (***)"
               value={data.maidenName}
               wide
             />
             <Field
               num="1.5"
-              label="Datum rojstva"
+              label="Datum rođenja"
               value={formatDate(data.birthDate)}
             />
-            <Field num="1.6" label="Državljanstvo" value={data.citizenship} />
+            <Field num="1.6" label="Mjesto rođenja" value={data.birthPlace} />
             <Field
               num="1.7"
-              label="Kraj rojstva"
-              value={data.birthPlace}
+              label="Državljanstvo"
+              value={data.citizenship}
               wide
             />
-            <SubHeader>1.8 Naslov v državi stalnega prebivališča</SubHeader>
+            <SubHeader>1.8 Adresa u državi prebivališta</SubHeader>
             <Field
               num="1.8.1"
-              label="Ulica, hišna številka"
+              label="Ulica, broj"
               value={data.permStreet}
               noHighlight
             />
             <Field
               num="1.8.3"
-              label="Poštna številka"
+              label="Poštanski broj"
               value={data.permPostal}
               noHighlight
             />
-            <Field num="1.8.2" label="Kraj" value={data.permCity} noHighlight />
+            <Field num="1.8.2" label="Mjesto" value={data.permCity} noHighlight />
             <Field
               num="1.8.4"
               label="Oznaka države"
               value={data.permCountry}
               noHighlight
             />
-            <SubHeader>1.9 Naslov v državi začasnega prebivališča</SubHeader>
+            <SubHeader>1.9 Adresa u državi boravišta</SubHeader>
             <Field
               num="1.9.1"
-              label="Ulica, hišna številka"
+              label="Ulica, broj"
               value={data.tempStreet}
               noHighlight
             />
             <Field
               num="1.9.3"
-              label="Poštna številka"
+              label="Poštanski broj"
               value={data.tempPostal}
               noHighlight
             />
-            <Field num="1.9.2" label="Kraj" value={data.tempCity} noHighlight />
+            <Field num="1.9.2" label="Mjesto" value={data.tempCity} noHighlight />
             <Field
               num="1.9.4"
               label="Oznaka države"
@@ -296,63 +289,62 @@ function CertificateDocument({
         </Frame>
 
         <Frame
-          title="2. PREDPISI DRŽAVE ČLANICE, KI SE UPORABLJAJO"
+          title="2. DRŽAVA ČIJE SE ZAKONODAVSTVO PRIMJENJUJE"
           theme="green"
         >
           <div className="cert-grid">
-            <Field num="2.1" label="Država članica" value={data.regCountry} />
-            <div />
+            <Field num="2.1" label="Država članica" value={data.regCountry} wide />
             <Field
               num="2.2"
-              label="Datum začetka"
+              label="Početni datum"
               value={formatDate(data.periodStart)}
             />
             <Field
               num="2.3"
-              label="Datum konca"
+              label="Zaključni datum"
               value={formatDate(data.periodEnd)}
             />
           </div>
           <div className="cert-checklist">
             <Check
               checked={data.forActivityPeriod}
-              label="2.4 Potrdilo se uporablja za obdobje opravljanja dejavnosti"
+              label="2.4 Potvrda se primjenjuje tijekom trajanja djelatnosti"
             />
             <Check
               checked={data.temporaryDetermination}
-              label="2.5 Določitev je začasna"
+              label="2.5 Odluka je privremena"
             />
             <Check
               checked={data.transitionalRules}
-              label="2.6 Uporabljajo se prehodna pravila, kot je določeno v Uredbi (ES) št. 883/2004"
+              label="2.6 Uredba 1408/71 ostaje na snazi na temelju članka 87(8) Uredbe 883/2004"
             />
           </div>
         </Frame>
 
         <div className="cert-footnotes">
           <p>
-            (*) Uredba (ES) št. 883/2004, členi 11 do 16, in Uredba (ES) št.
-            987/2009, člen 19.
+            (*) Uredba (EZ) 883/2004, članci od 11. do 16., i Uredba 987/2009,
+            članak 19.
           </p>
           <p>
-            (**) V Španiji je treba potrdilo predložiti glavnim pokrajinskim
-            uradom Državnega zavoda za socialno varnost (INSS), na Švedskem
-            zavodu za socialno zavarovanje in na Portugalskem zavodu za socialno
-            varnost v kraju stalnega prebivališča.
+            (**) Za Španjolsku, Švedsku i Portugal potvrdu je potrebno uručiti
+            svakoj od sljedećih ustanova: glavnom područnom uredu Državnog zavoda
+            za socijalnu sigurnost (INSS), ustanovi za socijalno osiguranje i
+            ustanovi za socijalnu sigurnost u mjestu prebivališta.
           </p>
           <p>
-            (***) Imetnik sporoči ta podatek nosilcu, če ta z njim ni seznanjen.
+            (***) Informacija koju dostavlja imatelj kad ustanovi nije poznata
           </p>
         </div>
 
-        <CertFooter page="1/4" showCopyright />
+        <CertFooter docId={data.docId} page="1 / 3" showCopyright />
       </section>
 
-      {/* Page 2 */}
+      {/* Stranica 2 */}
       <section className="cert-page">
-        <CertHeader nbr={data.nbr} />
+        <CertHeader />
 
-        <Frame title="3. POTRDITEV VAŠEGA STATUSA" theme="green">
+        <Frame title="3. POTVRDA VAŠEG STATUSA" theme="green">
           <div className="cert-status-grid">
             {STATUS_OPTIONS.map((option) => (
               <Check
@@ -364,34 +356,37 @@ function CertificateDocument({
           </div>
         </Frame>
 
-        <Frame title="4. PODATKI O DELODAJALCU/SAMOZAPOSLITVI" theme="green">
+        <Frame
+          title="4. PODACI O POSLODAVCU/SAMOSTALNOJ DJELATNOSTI U DRŽAVI ČIJE SE ZAKONODAVSTVO PRIMJENJUJE"
+          theme="green"
+        >
           <div className="cert-checklist cert-checklist-row">
             <Check
               checked={data.employmentType === "employed"}
-              label="4.1.1 Zaposleni"
+              label="4.1.1 Zaposlena osoba"
             />
             <Check
               checked={data.employmentType === "self-employed"}
-              label="4.1.2 Samostojna dejavnost"
+              label="4.1.2 Samozaposlena osoba"
             />
           </div>
           <div className="cert-grid">
             <Field
               num="4.2"
-              label="Šifra delodajalca/samostojne dejavnosti"
+              label="Registarski broj"
               value={data.employerCode}
               wide
             />
             <Field
               num="4.3"
-              label="Ime ali naziv podjetja"
+              label="Ime ili naziv"
               value={data.companyName}
               wide
             />
-            <SubHeader>4.4 Prijavljeni naslov</SubHeader>
+            <SubHeader>4.4 Adresa sjedišta</SubHeader>
             <Field
               num="4.4.1"
-              label="Ulica, hišna številka"
+              label="Ulica, broj"
               value={data.employerStreet}
               noHighlight
             />
@@ -403,13 +398,13 @@ function CertificateDocument({
             />
             <Field
               num="4.4.3"
-              label="Kraj"
+              label="Mjesto"
               value={data.employerCity}
               noHighlight
             />
             <Field
               num="4.4.4"
-              label="Poštna številka"
+              label="Poštanski broj"
               value={data.employerPostal}
               noHighlight
             />
@@ -419,8 +414,8 @@ function CertificateDocument({
         <Frame title={SECTION5_TITLE} theme="green" grow>
           <div className="cert-freetext">
             <div className="cert-freetext-label">
-              5.1 Imena ali nazivi in šifre podjetij ali ladij ali domačih baz,
-              kjer boste zaposleni
+              5.1 Ime(na) ili naziv(i), oznaka(e) društva (društava) ili broda
+              (brodova) gdje/na kojima ćete biti zaposleni
             </div>
             <div className="cert-freetext-value">
               {data.hostCompanies || " "}
@@ -429,101 +424,137 @@ function CertificateDocument({
           <div className="frame-spacer" />
         </Frame>
 
-        <CertFooter page="2/4" />
+        <CertFooter docId={data.docId} page="2 / 3" />
       </section>
 
-      {/* Page 3 */}
+      {/* Stranica 3 */}
       <section className="cert-page">
-        <CertHeader nbr={data.nbr} />
+        <CertHeader />
 
-        <Frame title={SECTION5_TITLE} theme="green" grow>
+        <Frame title={SECTION5_TITLE} theme="green">
           <div className="cert-freetext">
             <div className="cert-freetext-label">
-              5.2 Naslovi ali imena ladij ali domačih baz, kjer boste
-              (samo)zaposleni v državi „gostiteljici“
+              5.2 Adresa(e) ili ime(na) broda(ova) na kojoj/na kojima ćete biti
+              (samo)zaposleni u državi(ama) domaćinu
             </div>
-            <div className="cert-freetext-value">
+            <div className="cert-freetext-value cert-freetext-tall">
               {data.hostAddresses || " "}
             </div>
           </div>
-          <div className="frame-spacer" />
           <Check
             checked={data.noFixedAddress}
-            label="5.3 Brez stalnega naslova v državi(ah) (samo)zaposlitve"
+            label="5.3 Ili, nema stalnu adresu u državi(ama) (samo)zaposlenja"
             highlight
           />
         </Frame>
 
-        <Frame title="6. NOSILEC, KI IZPOLNI OBRAZEC" theme="green">
+        <Frame title="6. USTANOVA KOJA IZDAJE POTVRDU" theme="green">
           <div className="cert-grid">
-            <Field num="6.1" label="Ime" value={data.issuerName} wide />
+            <Field num="6.1" label="Naziv" value={data.issuerName} wide />
             <Field
               num="6.2"
-              label="Ulica, hišna številka"
+              label="Ulica i broj"
               value={data.issuerStreet}
               wide
             />
-            <Field num="6.3" label="Kraj" value={data.issuerCity} wide />
+            <Field num="6.3" label="Mjesto" value={data.issuerCity} wide />
             <Field
               num="6.4"
-              label="Poštna številka"
+              label="Poštanski broj"
               value={data.issuerPostal}
             />
             <Field num="6.5" label="Oznaka države" value={data.issuerCountry} />
-            <Field num="6.6" label="ID nosilca" value={data.issuerId} wide />
+            <Field num="6.6" label="ID ustanove" value={data.issuerId} wide />
             <Field
               num="6.7"
-              label="Službena številka telefaksa"
+              label="Telefaks"
               value={data.issuerFax}
               wide
             />
-            <Field
-              num="6.8"
-              label="Službena telefonska številka"
-              value={data.issuerPhone}
-              wide
-            />
-            <Field num="6.9" label="E-naslov" value={data.issuerEmail} wide />
+            <Field num="6.8" label="Telefon" value={data.issuerPhone} wide />
+            <Field num="6.9" label="E-mail" value={data.issuerEmail} wide />
             <Field
               num="6.10"
               label="Datum"
               value={formatDate(data.issueDate)}
+              wide
             />
             <Field
               num="6.11"
-              label="Podpis"
+              label="Potpis"
               value={data.signatureName}
-              signature
+              wide
             />
           </div>
-          <div className="frame-spacer cert-stamp-spacer" />
+
           <div className="cert-stamp-row">
-            <span className="cert-stamp-label">ŽIG</span>
-            <img src={stampImg} alt="" className="cert-stamp-img" />
+            <span className="cert-stamp-label">PEČAT</span>
           </div>
-        </Frame>
-
-        <CertFooter page="3/4" />
-      </section>
-
-      {/* Page 4 */}
-      <section className="cert-page cert-page-qr">
-        <CertHeader nbr={data.nbr} />
-
-        <Frame theme="green">
-          <div className="cert-qr-box">
-            <QRCodeSVG value={qrValue} size={110} marginSize={2} />
+          <div className="cert-stamp-note">
             <p>
-              Uporabite to QR kodo za dostop do spletne strani, kjer se vam
-              prikažejo značilni podatki potrdila. Če se ujemajo s podatki, ki
-              so natisnjeni na tem potrdilu, je potrdilo veljavno.
+              Ova isprava je izrađena putem IT aplikacije HZMO te vrijedi bez
+              potpisa i pečata. Na zadnjoj stranici su podaci za provjeru
+              vjerodostojnosti.
+            </p>
+            <p>
+              This document was created through the CPII IT application and is
+              valid without a signature or stamp. On the last page there is
+              information for verifying authenticity.
             </p>
           </div>
         </Frame>
 
-        <span className="cert-doc-owner">{fullName}</span>
+        <CertFooter docId={data.docId} page="3 / 3" />
+      </section>
 
-        <CertFooter page="4/4" />
+      {/* Stranica 4 – provjera vjerodostojnosti (digitalni potpis) */}
+      <section className="cert-page cert-page-verify">
+        <div className="cert-verify-box">
+          <div className="cert-verify-top">
+            <div className="cert-verify-logo">
+              <span className="cert-verify-wordmark">
+                hzmo<span className="cert-verify-dot">.</span>
+              </span>
+              <span className="cert-verify-logosub">
+                HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE
+              </span>
+            </div>
+            <table className="cert-verify-table">
+              <tbody>
+                <tr>
+                  <td>Vrijeme potpisa:</td>
+                  <td>{data.signTime || " "}</td>
+                </tr>
+                <tr>
+                  <td>Izdavatelj certifikata:</td>
+                  <td>{data.certIssuer || " "}</td>
+                </tr>
+                <tr>
+                  <td>Broj zapisa:</td>
+                  <td>{data.recordId || " "}</td>
+                </tr>
+                <tr>
+                  <td>Kontrolni broj:</td>
+                  <td>{data.kontrolniBroj || " "}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="cert-verify-bottom">
+            <div className="cert-verify-qr">
+              <QRCodeSVG value={qrValue} size={96} marginSize={0} />
+            </div>
+            <p className="cert-verify-text">
+              Digitalno potpisani dokument možete provjeriti skeniranjem QR koda
+              ili na adresi: {qrValue}
+              <br />
+              <br />
+              Ukoliko je ova isprava identična prikazanom izvorniku u digitalnom
+              obliku Hrvatski zavod za mirovinsko osiguranje potvrđuje točnost
+              isprave.
+            </p>
+          </div>
+        </div>
       </section>
     </div>
   );

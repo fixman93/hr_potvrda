@@ -1,42 +1,41 @@
 export const STATUS_OPTIONS: { code: string; label: string }[] = [
-  { code: "3.1", label: "Napotena zaposlena oseba" },
-  { code: "3.2", label: "Zaposlena oseba, ki dela v dveh ali več državah" },
-  { code: "3.3", label: "Napotena samozaposlena oseba" },
-  {
-    code: "3.4",
-    label: "Samozaposlena oseba, ki dela v dveh ali več državah",
-  },
-  { code: "3.5", label: "Javni uslužbenec" },
-  { code: "3.6", label: "Pogodbeni uslužbenec" },
-  { code: "3.7", label: "Pomorščak" },
+  { code: "3.1", label: "Izaslana zaposlena osoba" },
+  { code: "3.2", label: "Zaposlena osoba, radi u dvije ili više država" },
+  { code: "3.3", label: "Izaslana samozaposlena osoba" },
+  { code: "3.4", label: "Samozaposlena osoba u dvije ili više država" },
+  { code: "3.5", label: "Državni službenik" },
+  { code: "3.6", label: "Ugovorno osoblje" },
+  { code: "3.7", label: "Pomorac" },
   {
     code: "3.8",
-    label: "Zaposlena in samozaposlena oseba, ki dela v različnih državah",
+    label:
+      "Radi kao zaposlena osoba i kao samozaposlena osoba u različitim državama",
   },
   {
     code: "3.9",
     label:
-      "Javni uslužbenec, ki dela v eni državi, in zaposlena/samozaposlena oseba, ki dela v eni ali več drugih državah",
+      "Radi kao državni službenik u jednoj državi i kao zaposlena/samozaposlena osoba u jednoj ili više drugih država",
   },
-  { code: "3.10", label: "Člani letalske posadke ali kabinskega osebja" },
-  { code: "3.11", label: "Izjema" },
+  { code: "3.10", label: "Član letačke ili kabinske posade" },
+  { code: "3.11", label: "Izuzetak" },
   {
     code: "3.12",
-    label: "Zaposlena/samozaposlena oseba, ki dela v državi iz točke 2.1",
+    label: "Radi kao zaposlena/samozaposlena osoba u državi iz točke 2.1",
   },
 ];
 
 export interface FullCertificateData {
-  nbr: string;
+  /** ID isprave (prikazano u podnožju svake stranice) */
+  docId: string;
 
-  // 1. Osebni podatki imetnika
+  // 1. Osobni podaci o imatelju
   pin: string;
   lastName: string;
   firstName: string;
   maidenName: string;
   birthDate: string;
-  citizenship: string;
   birthPlace: string;
+  citizenship: string;
   gender: "M" | "F" | "";
   permStreet: string;
   permPostal: string;
@@ -47,7 +46,7 @@ export interface FullCertificateData {
   tempCity: string;
   tempCountry: string;
 
-  // 2. Predpisi države članice, ki se uporabljajo
+  // 2. Država čije se zakonodavstvo primjenjuje
   regCountry: string;
   periodStart: string;
   periodEnd: string;
@@ -55,10 +54,10 @@ export interface FullCertificateData {
   temporaryDetermination: boolean;
   transitionalRules: boolean;
 
-  // 3. Potrditev vašega statusa
+  // 3. Potvrda vašeg statusa
   status: string;
 
-  // 4. Podatki o delodajalcu/samozaposlitvi
+  // 4. Podaci o poslodavcu/samostalnoj djelatnosti u državi čije se zakonodavstvo primjenjuje
   employmentType: "employed" | "self-employed" | "";
   employerCode: string;
   companyName: string;
@@ -67,12 +66,12 @@ export interface FullCertificateData {
   employerCity: string;
   employerPostal: string;
 
-  // 5. Podatki o delodajalcu/samozaposlitvi, ko se opravlja dejavnost
+  // 5. Podaci o poslodavcu/samostalnoj djelatnosti u drugim državama
   hostCompanies: string;
   hostAddresses: string;
   noFixedAddress: boolean;
 
-  // 6. Nosilec, ki izpolni obrazec
+  // 6. Ustanova koja izdaje potvrdu
   issuerName: string;
   issuerStreet: string;
   issuerCity: string;
@@ -84,29 +83,35 @@ export interface FullCertificateData {
   issuerEmail: string;
   issueDate: string;
   signatureName: string;
+
+  // Zadnja stranica – podaci za provjeru vjerodostojnosti (digitalni potpis)
+  recordId: string; // Broj zapisa (UUID) = parametar ?r
+  kontrolniBroj: string; // Kontrolni broj = parametar ?c
+  signTime: string; // Vrijeme potpisa
+  certIssuer: string; // Izdavatelj certifikata
 }
 
 export const emptyFullCertificate: FullCertificateData = {
-  nbr: "",
+  docId: "",
 
   pin: "",
   lastName: "",
   firstName: "",
   maidenName: "",
   birthDate: "",
-  citizenship: "SI",
   birthPlace: "",
+  citizenship: "HR",
   gender: "",
   permStreet: "",
   permPostal: "",
   permCity: "",
-  permCountry: "SI",
+  permCountry: "HR",
   tempStreet: "",
   tempPostal: "",
   tempCity: "",
   tempCountry: "",
 
-  regCountry: "SI",
+  regCountry: "HRVATSKA",
   periodStart: "",
   periodEnd: "",
   forActivityPeriod: true,
@@ -119,7 +124,7 @@ export const emptyFullCertificate: FullCertificateData = {
   employerCode: "",
   companyName: "",
   employerStreet: "",
-  employerCountry: "SI",
+  employerCountry: "HR",
   employerCity: "",
   employerPostal: "",
 
@@ -127,21 +132,26 @@ export const emptyFullCertificate: FullCertificateData = {
   hostAddresses: "",
   noFixedAddress: false,
 
-  issuerName: "",
+  issuerName: "HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE, PODRUČNA SLUŽBA U ZAGREBU",
   issuerStreet: "",
-  issuerCity: "",
-  issuerPostal: "",
-  issuerCountry: "SI",
-  issuerId: "",
+  issuerCity: "ZAGREB",
+  issuerPostal: "10000",
+  issuerCountry: "HR",
+  issuerId: "2000",
   issuerFax: "",
   issuerPhone: "",
   issuerEmail: "",
   issueDate: "",
   signatureName: "",
+
+  recordId: "",
+  kontrolniBroj: "",
+  signTime: "",
+  certIssuer: "CN=HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE",
 };
 
 export function formatDate(iso: string): string {
   if (!iso) return "";
   const [year, month, day] = iso.split("-");
-  return `${day}.${month}.${year}`;
+  return `${day}.${month}.${year}.`;
 }

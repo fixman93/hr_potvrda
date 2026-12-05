@@ -95,37 +95,16 @@
   line-height: inherit;
 }
 
-/* Header — a static image (identical on every page, no live doc-number
-   overlay by design) rather than a markup-built banner, since it must
-   render pixel-identically regardless of the export path. */
-.cert-header {
+/* Header — fiksna slika (a1_header.png), identična na svakoj stranici.
+   Renderira se pikselno jednako neovisno o načinu ispisa/exporta. */
+.cert-head {
   width: 100%;
-  position: relative;
 }
 
-.cert-header-img {
+.cert-head-img {
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* header_new.png no longer has the document number baked in (the old
-   header.png did) — overlay it from live form data in the same spot.
-   Measured on the old asset: top 10.74% / left 0.80% of ITS OWN box
-   (1120x242, h/w ratio 0.216). header_new.png has a different aspect
-   ratio (2170x725, h/w ratio 0.334 — taller relative to its width), so
-   reusing 10.74% as-is would sit noticeably lower once scaled. Converted
-   to preserve the same physical position relative to the shared width:
-   10.74% * (0.216/0.334) ≈ 7%. Left is already width-relative, so it
-   carries over unchanged. */
-.cert-header-nbr {
-  position: absolute;
-  top: 21%;
-  left: 0;
-  font-size: 16px;
-  font-weight: 400;
-  color: #1a1a1a;
-  white-space: nowrap;
 }
 
 /* Info box — small filled tab label, no enclosing border. */
@@ -377,6 +356,10 @@
   white-space: pre-wrap;
 }
 
+.cert-freetext-tall {
+  min-height: 150px;
+}
+
 .frame-spacer {
   flex: 1 1 auto;
   min-height: 30px;
@@ -392,6 +375,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  margin-top: 16px;
   padding-top: 0;
   border: none;
 }
@@ -409,11 +393,14 @@
   flex-grow: 0;
 }
 
-.cert-stamp-img {
-  width: 88px;
-  height: 88px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+.cert-stamp-note {
+  padding: 6px 0 2px;
+  font-size: 9px;
+  color: var(--cert-ink);
+  line-height: 1.3;
+}
+.cert-stamp-note p {
+  margin: 0 0 5px !important;
 }
 
 /* Footnotes */
@@ -437,10 +424,17 @@
   min-height: 16px;
 }
 
+.cert-footer-id {
+  font-size: 9px;
+  color: var(--cert-ink);
+  display: block;
+}
+
 .cert-footer-copyright {
   font-size: 8px;
   color: var(--cert-muted);
   display: block;
+  margin-top: 2px;
 }
 
 .cert-footer-pagenum {
@@ -466,26 +460,97 @@
   display: block;
 }
 
-/* QR page */
-.cert-page-qr .frame {
-  margin-top: 6px;
+/* Verification page (digitalni potpis) — tablica poravnata uz dno. */
+.cert-page-verify {
+  justify-content: flex-end;
 }
 
-.cert-qr-box {
+.cert-verify-box {
+  border: 1px solid #000;
+  width: 100%;
+}
+
+.cert-verify-top {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 6px;
+  border-bottom: 1px solid #000;
 }
 
-.cert-qr-box p {
-  margin: 0 !important;
-  font-size: 9px !important;
+.cert-verify-logo {
+  flex: none;
+  width: 150px;
+  border-right: 1px solid #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  text-align: center;
+}
+.cert-verify-wordmark {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #1e2b4e;
+  line-height: 1;
+}
+.cert-verify-dot {
+  color: #2ca6df;
+}
+.cert-verify-logosub {
+  margin-top: 3px;
+  font-size: 4.2px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #1e2b4e;
+}
+
+.cert-verify-table {
+  flex: 1;
+  border-collapse: collapse;
+  font-size: 9.5px;
+}
+.cert-verify-table td {
+  border-bottom: 1px solid #000;
+  padding: 6px 8px;
+  vertical-align: middle;
   color: var(--cert-ink);
 }
+.cert-verify-table tr:last-child td {
+  border-bottom: none;
+}
+.cert-verify-table td:first-child {
+  width: 150px;
+  border-right: 1px solid #000;
+  white-space: nowrap;
+}
+.cert-verify-table td:last-child {
+  overflow-wrap: anywhere;
+}
 
-.cert-doc-owner {
-  display: none;
+.cert-verify-bottom {
+  display: flex;
+  align-items: stretch;
+}
+.cert-verify-qr {
+  flex: none;
+  width: 150px;
+  border-right: 1px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.cert-verify-text {
+  flex: 1;
+  margin: 0 !important;
+  padding: 8px 8px;
+  font-size: 9px !important;
+  line-height: 1.35;
+  color: var(--cert-ink);
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 @page {

@@ -1,11 +1,15 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { buildCertificateUrl, type CertificateFormData } from "../lib/certificateLink";
 import {
   emptyFullCertificate,
   STATUS_OPTIONS,
   type FullCertificateData,
 } from "../data/certificateFields";
+import {
+  newRecordId,
+  randomKontrolniBroj,
+  saveDocument,
+} from "../lib/documentStore";
 import CertificateDocument from "../components/CertificateDocument";
 import "./NewCertificatePage.css";
 
@@ -13,56 +17,68 @@ type FieldEvent = ChangeEvent<
   HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 >;
 
-// Dev convenience only — lets "Popuni testnimi podatki" skip manually
-// filling every field while checking PDF/print output.
+// Dev convenience — popuni obrazac primjerom iz referentnog A1 dokumenta.
 const TEST_DATA: FullCertificateData = {
-  nbr: "18011-1234567/2026/1",
-  pin: "0105998142030",
-  lastName: "Selimović",
-  firstName: "Damir",
-  maidenName: "Selimović",
-  birthDate: "1998-05-01",
+  docId: "2026-25-1-24744-92937940942",
+  pin: "92937940942",
+  lastName: "MACANOVIĆ",
+  firstName: "ĐORĐE",
+  maidenName: "MACANOVIĆ",
+  birthDate: "2002-09-10",
+  birthPlace: "BANJA LUKA",
   citizenship: "BA",
-  birthPlace: "Tuzla",
   gender: "M",
-  permStreet: "Vrablova ulica 80",
-  permPostal: "2000",
-  permCity: "Maribor",
-  permCountry: "SI",
+  permStreet: "BRAĆE RADIĆA, 21, A",
+  permPostal: "10410",
+  permCity: "Mraclin",
+  permCountry: "HR",
   tempStreet: "",
   tempPostal: "",
   tempCity: "",
   tempCountry: "",
-  regCountry: "SI",
-  periodStart: "2026-01-01",
-  periodEnd: "2026-12-31",
+  regCountry: "HRVATSKA",
+  periodStart: "2026-06-10",
+  periodEnd: "2027-06-10",
   forActivityPeriod: true,
   temporaryDetermination: false,
   transitionalRules: false,
   status: "3.2",
   employmentType: "employed",
-  employerCode: "12345",
-  companyName: "Primer d.o.o.",
-  employerStreet: "Testna ulica 1",
-  employerCountry: "SI",
-  employerCity: "Ljubljana",
-  employerPostal: "1000",
-  hostCompanies: "Primer d.o.o., Testna ulica 1, Ljubljana",
-  hostAddresses: "",
+  employerCode: "4715365",
+  companyName: "ZG-EURO GRAĐENJE D.O.O.",
+  employerStreet: "ULICA JOSIPA EUGENA TOMIĆA, 2",
+  employerCountry: "HR",
+  employerCity: "ZAGREB",
+  employerPostal: "10000",
+  hostCompanies: "DE\nSI",
+  hostAddresses: "NJEMAČKA\nSLOVENIJA",
   noFixedAddress: false,
-  issuerName:
-    "ZAVOD ZA ZDRAVSTVENO ZAVAROVANJE SLOVENIJE OBMOČNA ENOTA NOVA GORICA",
-  issuerStreet: "Gradnikove brigade 1",
-  issuerCity: "NOVA GORICA",
-  issuerPostal: "5000",
-  issuerCountry: "SI",
-  issuerId: "0128009",
-  issuerFax: "",
-  issuerPhone: "+386 5 3381000",
-  issuerEmail: "oeng@zzzs.si",
-  issueDate: "2026-02-10",
-  signatureName: "Tina Švagelj",
+  issuerName: "HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE, PODRUČNA SLUŽBA U ZAGREBU",
+  issuerStreet: "TVRTKOVA 5",
+  issuerCity: "ZAGREB",
+  issuerPostal: "10000",
+  issuerCountry: "HR",
+  issuerId: "2000",
+  issuerFax: "+385 1 4595 735",
+  issuerPhone: "+385 1 4595 500",
+  issuerEmail: "",
+  issueDate: "2026-06-11",
+  signatureName: "PREDSTOJNIK PODRUČNE SLUŽBE U ZAGREBU KREŠIMIR MAURAC",
+  recordId: "",
+  kontrolniBroj: "",
+  signTime: "",
+  certIssuer: "CN=HRVATSKI ZAVOD ZA MIROVINSKO OSIGURANJE",
 };
+
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function formatSignTime(d: Date): string {
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}. ${pad(
+    d.getHours(),
+  )}:${pad(d.getMinutes())}`;
+}
 
 function NewCertificatePage() {
   const [form, setForm] = useState<FullCertificateData>(emptyFullCertificate);
@@ -82,32 +98,45 @@ function NewCertificatePage() {
       setCopied(false);
     };
 
-  const generatePreview = (data: FullCertificateData) => {
-    const birthDay = data.birthDate
-      ? String(Number(data.birthDate.split("-")[2]))
-      : "";
-    const verifyData: CertificateFormData = {
-      pin: data.pin,
-      nbr: data.nbr,
-      ime: data.firstName,
-      prezime: data.lastName,
-      danRodjenja: birthDay,
-      periodStart: data.periodStart,
-      periodEnd: data.periodEnd,
-      issuePlace: data.issuerCity,
-      issueDate: data.issueDate,
+  // Pri generiranju dokument se "digitalno potpiše": dodijeli mu se broj
+  // zapisa (UUID) i kontrolni broj, a QR kod vodi na stranicu za provjeru
+  // vjerodostojnosti s parametrima ?r=<broj zapisa>&c=<kontrolni broj>.
+  const signAndGenerate = (data: FullCertificateData) => {
+    const recordId = newRecordId();
+    const kontrolniBroj = randomKontrolniBroj();
+    const signTime = formatSignTime(new Date());
+    const signed: FullCertificateData = {
+      ...data,
+      recordId,
+      kontrolniBroj,
+      signTime,
     };
-    setGeneratedUrl(buildCertificateUrl(verifyData));
+
+    const url = `${window.location.origin}/?r=${recordId}&c=${kontrolniBroj}`;
+
+    saveDocument({
+      recordId,
+      kontrolniBroj,
+      docId: data.docId,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      issueDate: data.issueDate,
+    });
+
+    setForm(signed);
+    setGeneratedUrl(url);
+    setCopied(false);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    generatePreview(form);
+    signAndGenerate(form);
   };
 
   const handleFillTestData = () => {
     setForm(TEST_DATA);
-    generatePreview(TEST_DATA);
+    setGeneratedUrl(null);
+    setCopied(false);
   };
 
   const handleCopy = async () => {
@@ -137,48 +166,54 @@ function NewCertificatePage() {
     <>
       <nav className="breadcrumb-bar" aria-label="Navigacija">
         <div className="breadcrumb-inner">
-          <Link to="/">Preverjanje veljavnosti potrdila A1</Link>
+          <Link to="/">Provjera vjerodostojnosti dokumenta</Link>
           <span aria-hidden="true">›</span>
-          <span className="current">Novo potrdilo A1</span>
+          <span className="current">Nova potvrda A1</span>
         </div>
       </nav>
 
       <main className="content-container new-cert-page" id="main-content">
-        <h1 className="page-title">Novo potrdilo A1</h1>
+        <h1 className="page-title">Nova potvrda A1</h1>
         <p>
-          Vnesite vse podatke potrdila. Po shranitvi boste dobili potrdilo,
-          pripravljeno za tiskanje, in kodo QR na zadnji strani, ki vodi na
-          stran za preverjanje.
+          Unesite sve podatke potvrde. Nakon spremanja dobit ćete potvrdu
+          spremnu za ispis te QR kod na zadnjoj stranici koji vodi na stranicu
+          za provjeru vjerodostojnosti.
         </p>
 
         <form onSubmit={handleSubmit} className="a1-form new-cert-form">
           <fieldset className="form-fieldset">
-            <legend>Podatki potrdila</legend>
+            <legend>Podaci isprave</legend>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="nbr">Številka potrdila:*</label>
-                <input id="nbr" type="text" value={form.nbr} onChange={update("nbr")} required />
+                <label htmlFor="docId">ID isprave:*</label>
+                <input
+                  id="docId"
+                  type="text"
+                  value={form.docId}
+                  onChange={update("docId")}
+                  required
+                />
               </div>
             </div>
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>1. Osebni podatki imetnika</legend>
+            <legend>1. Osobni podaci o imatelju</legend>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="pin">Osebna identifikacijska številka:*</label>
+                <label htmlFor="pin">Osobni identifikacijski broj:*</label>
                 <input id="pin" type="text" value={form.pin} onChange={update("pin")} required />
               </div>
               <div className="field-group">
                 <label htmlFor="gender">Spol:</label>
                 <select id="gender" value={form.gender} onChange={update("gender")}>
                   <option value="">—</option>
-                  <option value="F">Ženska</option>
-                  <option value="M">Moški</option>
+                  <option value="F">Žensko</option>
+                  <option value="M">Muško</option>
                 </select>
               </div>
               <div className="field-group">
-                <label htmlFor="lastName">Priimek:*</label>
+                <label htmlFor="lastName">Prezime:*</label>
                 <input id="lastName" type="text" value={form.lastName} onChange={update("lastName")} required />
               </div>
               <div className="field-group">
@@ -186,35 +221,35 @@ function NewCertificatePage() {
                 <input id="firstName" type="text" value={form.firstName} onChange={update("firstName")} required />
               </div>
               <div className="field-group">
-                <label htmlFor="maidenName">Priimek ob rojstvu:</label>
+                <label htmlFor="maidenName">Prezime kod rođenja:</label>
                 <input id="maidenName" type="text" value={form.maidenName} onChange={update("maidenName")} />
               </div>
               <div className="field-group">
-                <label htmlFor="birthDate">Datum rojstva:*</label>
+                <label htmlFor="birthDate">Datum rođenja:*</label>
                 <input id="birthDate" type="date" value={form.birthDate} onChange={update("birthDate")} required />
+              </div>
+              <div className="field-group">
+                <label htmlFor="birthPlace">Mjesto rođenja:</label>
+                <input id="birthPlace" type="text" value={form.birthPlace} onChange={update("birthPlace")} />
               </div>
               <div className="field-group">
                 <label htmlFor="citizenship">Državljanstvo:</label>
                 <input id="citizenship" type="text" value={form.citizenship} onChange={update("citizenship")} />
               </div>
-              <div className="field-group">
-                <label htmlFor="birthPlace">Kraj rojstva:</label>
-                <input id="birthPlace" type="text" value={form.birthPlace} onChange={update("birthPlace")} />
-              </div>
             </div>
 
-            <p className="fieldset-subheading">1.8 Naslov v državi stalnega prebivališča</p>
+            <p className="fieldset-subheading">1.8 Adresa u državi prebivališta</p>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="permStreet">Ulica, hišna številka:</label>
+                <label htmlFor="permStreet">Ulica, broj:</label>
                 <input id="permStreet" type="text" value={form.permStreet} onChange={update("permStreet")} />
               </div>
               <div className="field-group">
-                <label htmlFor="permPostal">Poštna številka:</label>
+                <label htmlFor="permPostal">Poštanski broj:</label>
                 <input id="permPostal" type="text" value={form.permPostal} onChange={update("permPostal")} />
               </div>
               <div className="field-group">
-                <label htmlFor="permCity">Kraj:</label>
+                <label htmlFor="permCity">Mjesto:</label>
                 <input id="permCity" type="text" value={form.permCity} onChange={update("permCity")} />
               </div>
               <div className="field-group">
@@ -223,18 +258,18 @@ function NewCertificatePage() {
               </div>
             </div>
 
-            <p className="fieldset-subheading">1.9 Naslov v državi začasnega prebivališča</p>
+            <p className="fieldset-subheading">1.9 Adresa u državi boravišta</p>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="tempStreet">Ulica, hišna številka:</label>
+                <label htmlFor="tempStreet">Ulica, broj:</label>
                 <input id="tempStreet" type="text" value={form.tempStreet} onChange={update("tempStreet")} />
               </div>
               <div className="field-group">
-                <label htmlFor="tempPostal">Poštna številka:</label>
+                <label htmlFor="tempPostal">Poštanski broj:</label>
                 <input id="tempPostal" type="text" value={form.tempPostal} onChange={update("tempPostal")} />
               </div>
               <div className="field-group">
-                <label htmlFor="tempCity">Kraj:</label>
+                <label htmlFor="tempCity">Mjesto:</label>
                 <input id="tempCity" type="text" value={form.tempCity} onChange={update("tempCity")} />
               </div>
               <div className="field-group">
@@ -245,7 +280,7 @@ function NewCertificatePage() {
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>2. Predpisi države članice, ki se uporabljajo</legend>
+            <legend>2. Država čije se zakonodavstvo primjenjuje</legend>
             <div className="form-grid">
               <div className="field-group">
                 <label htmlFor="regCountry">Država članica:*</label>
@@ -253,34 +288,34 @@ function NewCertificatePage() {
               </div>
               <div />
               <div className="field-group">
-                <label htmlFor="periodStart">Datum začetka:*</label>
+                <label htmlFor="periodStart">Početni datum:*</label>
                 <input id="periodStart" type="date" value={form.periodStart} onChange={update("periodStart")} required />
               </div>
               <div className="field-group">
-                <label htmlFor="periodEnd">Datum konca:*</label>
+                <label htmlFor="periodEnd">Zaključni datum:*</label>
                 <input id="periodEnd" type="date" value={form.periodEnd} onChange={update("periodEnd")} required />
               </div>
             </div>
             <div className="checkbox-row">
               <label>
                 <input type="checkbox" checked={form.forActivityPeriod} onChange={updateCheckbox("forActivityPeriod")} />
-                2.4 Potrdilo se uporablja za obdobje opravljanja dejavnosti
+                2.4 Potvrda se primjenjuje tijekom trajanja djelatnosti
               </label>
               <label>
                 <input type="checkbox" checked={form.temporaryDetermination} onChange={updateCheckbox("temporaryDetermination")} />
-                2.5 Določitev je začasna
+                2.5 Odluka je privremena
               </label>
               <label>
                 <input type="checkbox" checked={form.transitionalRules} onChange={updateCheckbox("transitionalRules")} />
-                2.6 Uporabljajo se prehodna pravila
+                2.6 Uredba 1408/71 ostaje na snazi (članak 87(8) Uredbe 883/2004)
               </label>
             </div>
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>3. Potrditev statusa</legend>
+            <legend>3. Potvrda statusa</legend>
             <div className="field-group">
-              <label htmlFor="status">Status imetnika:</label>
+              <label htmlFor="status">Status imatelja:</label>
               <select id="status" value={form.status} onChange={update("status")}>
                 {STATUS_OPTIONS.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -292,25 +327,28 @@ function NewCertificatePage() {
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>4. Podatki o delodajalcu/samozaposlitvi</legend>
+            <legend>
+              4. Podaci o poslodavcu/samostalnoj djelatnosti u državi čije se
+              zakonodavstvo primjenjuje
+            </legend>
             <div className="field-group">
-              <label htmlFor="employmentType">Vrsta zaposlitve:</label>
+              <label htmlFor="employmentType">Vrsta zaposlenja:</label>
               <select id="employmentType" value={form.employmentType} onChange={update("employmentType")}>
-                <option value="employed">4.1.1 Zaposleni</option>
-                <option value="self-employed">4.1.2 Samostojna dejavnost</option>
+                <option value="employed">4.1.1 Zaposlena osoba</option>
+                <option value="self-employed">4.1.2 Samozaposlena osoba</option>
               </select>
             </div>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="employerCode">Šifra delodajalca/samostojne dejavnosti:</label>
+                <label htmlFor="employerCode">Registarski broj:</label>
                 <input id="employerCode" type="text" value={form.employerCode} onChange={update("employerCode")} />
               </div>
               <div className="field-group">
-                <label htmlFor="companyName">Ime ali naziv podjetja:</label>
+                <label htmlFor="companyName">Ime ili naziv:</label>
                 <input id="companyName" type="text" value={form.companyName} onChange={update("companyName")} />
               </div>
               <div className="field-group">
-                <label htmlFor="employerStreet">Ulica, hišna številka:</label>
+                <label htmlFor="employerStreet">Ulica, broj:</label>
                 <input id="employerStreet" type="text" value={form.employerStreet} onChange={update("employerStreet")} />
               </div>
               <div className="field-group">
@@ -318,55 +356,58 @@ function NewCertificatePage() {
                 <input id="employerCountry" type="text" value={form.employerCountry} onChange={update("employerCountry")} />
               </div>
               <div className="field-group">
-                <label htmlFor="employerCity">Kraj:</label>
+                <label htmlFor="employerCity">Mjesto:</label>
                 <input id="employerCity" type="text" value={form.employerCity} onChange={update("employerCity")} />
               </div>
               <div className="field-group">
-                <label htmlFor="employerPostal">Poštna številka:</label>
+                <label htmlFor="employerPostal">Poštanski broj:</label>
                 <input id="employerPostal" type="text" value={form.employerPostal} onChange={update("employerPostal")} />
               </div>
             </div>
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>5. Podatki o delodajalcu, ko se opravlja dejavnost</legend>
+            <legend>
+              5. Podaci o poslodavcu/samostalnoj djelatnosti u drugim državama
+            </legend>
             <div className="field-group">
               <label htmlFor="hostCompanies">
-                5.1 Imena/šifre podjetij, ladij ali domačih baz, kjer boste zaposleni:
+                5.1 Ime(na) ili naziv(i), oznaka(e) društva ili broda gdje ćete
+                biti zaposleni:
               </label>
               <textarea id="hostCompanies" rows={2} value={form.hostCompanies} onChange={update("hostCompanies")} />
             </div>
             <div className="field-group">
               <label htmlFor="hostAddresses">
-                5.2 Naslovi ali imena ladij, kjer boste (samo)zaposleni v državi gostiteljici:
+                5.2 Adresa(e) ili ime(na) broda(ova) u državi(ama) domaćinu:
               </label>
               <textarea id="hostAddresses" rows={2} value={form.hostAddresses} onChange={update("hostAddresses")} />
             </div>
             <div className="checkbox-row">
               <label>
                 <input type="checkbox" checked={form.noFixedAddress} onChange={updateCheckbox("noFixedAddress")} />
-                5.3 Brez stalnega naslova v državi(ah) (samo)zaposlitve
+                5.3 Ili, nema stalnu adresu u državi(ama) (samo)zaposlenja
               </label>
             </div>
           </fieldset>
 
           <fieldset className="form-fieldset">
-            <legend>6. Nosilec, ki izpolni obrazec</legend>
+            <legend>6. Ustanova koja izdaje potvrdu</legend>
             <div className="form-grid">
               <div className="field-group">
-                <label htmlFor="issuerName">Ime nosilca:*</label>
+                <label htmlFor="issuerName">Naziv:*</label>
                 <input id="issuerName" type="text" value={form.issuerName} onChange={update("issuerName")} required />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerStreet">Ulica, hišna številka:</label>
+                <label htmlFor="issuerStreet">Ulica i broj:</label>
                 <input id="issuerStreet" type="text" value={form.issuerStreet} onChange={update("issuerStreet")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerCity">Kraj izdaje potrdila:*</label>
+                <label htmlFor="issuerCity">Mjesto:*</label>
                 <input id="issuerCity" type="text" value={form.issuerCity} onChange={update("issuerCity")} required />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerPostal">Poštna številka:</label>
+                <label htmlFor="issuerPostal">Poštanski broj:</label>
                 <input id="issuerPostal" type="text" value={form.issuerPostal} onChange={update("issuerPostal")} />
               </div>
               <div className="field-group">
@@ -374,27 +415,27 @@ function NewCertificatePage() {
                 <input id="issuerCountry" type="text" value={form.issuerCountry} onChange={update("issuerCountry")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerId">ID nosilca:</label>
+                <label htmlFor="issuerId">ID ustanove:</label>
                 <input id="issuerId" type="text" value={form.issuerId} onChange={update("issuerId")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerFax">Službena številka telefaksa:</label>
+                <label htmlFor="issuerFax">Telefaks:</label>
                 <input id="issuerFax" type="text" value={form.issuerFax} onChange={update("issuerFax")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerPhone">Službena telefonska številka:</label>
+                <label htmlFor="issuerPhone">Telefon:</label>
                 <input id="issuerPhone" type="text" value={form.issuerPhone} onChange={update("issuerPhone")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issuerEmail">E-naslov:</label>
+                <label htmlFor="issuerEmail">E-mail:</label>
                 <input id="issuerEmail" type="email" value={form.issuerEmail} onChange={update("issuerEmail")} />
               </div>
               <div className="field-group">
-                <label htmlFor="issueDate">Datum izdaje potrdila:*</label>
+                <label htmlFor="issueDate">Datum:*</label>
                 <input id="issueDate" type="date" value={form.issueDate} onChange={update("issueDate")} required />
               </div>
               <div className="field-group">
-                <label htmlFor="signatureName">Podpis (ime):</label>
+                <label htmlFor="signatureName">Potpis (ime):</label>
                 <input id="signatureName" type="text" value={form.signatureName} onChange={update("signatureName")} />
               </div>
             </div>
@@ -402,14 +443,14 @@ function NewCertificatePage() {
 
           <div className="form-actions">
             <button type="submit" className="verify-btn">
-              Shrani in ustvari potrdilo
+              Spremi i izradi potvrdu
             </button>
             <button
               type="button"
               className="copy-btn"
               onClick={handleFillTestData}
             >
-              Popuni testnimi podatki
+              Popuni testnim podacima
             </button>
           </div>
         </form>
@@ -418,10 +459,10 @@ function NewCertificatePage() {
           <div className="cert-sheet-wrap">
             <div className="no-print copy-row">
               <button type="button" className="copy-btn" onClick={handleCopy}>
-                {copied ? "Kopirano" : "Kopiraj povezavo"}
+                {copied ? "Kopirano" : "Kopiraj poveznicu"}
               </button>
               <button type="button" className="print-btn" onClick={handlePrint}>
-                Natisni
+                Ispiši / spremi PDF
               </button>
             </div>
 

@@ -7,6 +7,7 @@ import {
   RotateCw,
   Menu,
 } from "lucide-react";
+import { findDocument } from "../lib/documentStore";
 import "./VerifyPage.css";
 
 /* ------------------------------------------------------------------
@@ -133,8 +134,10 @@ function VerifyPage() {
     }
     setCaptchaError(false);
 
-    const doc = DEMO_DOCUMENTS[brojDokumenta.trim()];
-    setStatus(doc && doc.kontrolniBroj === kontrolniBroj.trim() ? "valid" : "invalid");
+    const demo = DEMO_DOCUMENTS[brojDokumenta.trim()];
+    const demoValid = demo && demo.kontrolniBroj === kontrolniBroj.trim();
+    const stored = findDocument(brojDokumenta, kontrolniBroj);
+    setStatus(demoValid || stored ? "valid" : "invalid");
   };
 
   const closeModal = () => setStatus("idle");
